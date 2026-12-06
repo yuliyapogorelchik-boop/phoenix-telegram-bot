@@ -49,6 +49,16 @@ def menu(chat_id):
 def handle_update(update):
     message = update.get("message")
     if message and message.get("chat", {}).get("type") == "private":
+        admin_id = os.environ.get("ADMIN_ID", "").strip()
+        sender_id = str(message.get("from", {}).get("id", ""))
+        if admin_id and sender_id == admin_id:
+            media = message.get("voice") or message.get("audio") or message.get("document")
+            if media:
+                telegram("sendMessage", {
+                    "chat_id": message["chat"]["id"],
+                    "text": media["file_id"],
+                })
+                return
         if message.get("text", "").startswith(("/start", "/menu")):
             menu(message["chat"]["id"])
         return
